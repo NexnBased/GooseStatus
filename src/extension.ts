@@ -154,3 +154,64 @@ async function interact() {
       break;
   }
 }
+
+function toggle(show: boolean) {
+  if (show) item.show();
+  else item.hide();
+}
+
+export async function activate(cfx: vscode.ExtensionContext) {
+  context = cfx;
+  name = cfg().get<string>("name", "Gus");
+
+  const saved = cfx.globalState.get<{
+    hunger: number;
+    happiness: number;
+    savedAt: number;
+  }>("goose");
+
+  if (saved) {
+    const offline = Math.max(0, (Date.now() - saved.savedAt) / 1000);
+    hunger = Math.max(0, saved.hunger - offline * 0.5);
+    happiness = Math.max(0, saved.happiness - offline * 0.15);
+  }
+
+  item = vscode.window.createStatusBarItem(
+    vscode.StatusBarAlignment.Right,
+    100,
+  );
+  item.command = "statusBarGoose.click";
+  item.text = frames.idle[0];
+
+  refreshTooltip();
+  toggle(cfg().get<boolean>("enabled", true));
+
+  animationTimer = setInterval(() => {
+    const list = frames[state];
+    item.text = list[frame++ % list.length];
+  }, 350);
+  tickTimer = setInterval(tick, 1000);
+  saveTimer = setInterval(tick, 10000);
+
+  cfx.subscriptions.push(
+    item,
+    vscode.commands.registerCommand("statusBarGoose.click", interact),
+    vscode.commands.registerCommand("statusBarGoose.reset", () => {
+      hunger = 70;
+      happiness = 60;
+      idleFor = 0;
+      setState("idle");
+      save();
+      vscode.window.showInformationMessage(`${name} is refreshed.`);
+    }),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("GooseStatus.name")) {
+        toggle(cfg().get<boolean>("enabled", true));
+      }
+      if (e.affectsConfiguration("GooseStatus.name")) {
+        name = cfg().get<string>("name", "Gus");
+        refreshTooltip();
+      }
+    }),
+  );
+}
