@@ -1,71 +1,61 @@
-# goosestatus README
+# Status Bar Goose
 
-This is the README for your extension "goosestatus". After writing up a brief description, we recommend including the following sections.
+His name is Gus.
+
+A goose that lives in your status bar while you work.
+
+It wanders, honks, sleeps, gets hungry, and quietly judges you. Click it to feed, pet, or rename it.
+
+![Demo](./screenshot.png)
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+- Animated goose in the status bar with five moods: idle, walking, honking, eating, sleeping
+- Hunger and happiness decay over time, including while VS Code was closed
+- Click the goose to open an interaction menu
+- Falls asleep after a while of inactivity and wakes when you click it
+- Stats persist between sessions
+- Configurable name, chattiness, and visibility
 
-For example if there is an image subfolder under your extension project workspace:
+## Installation
 
-\!\[feature X\]\(images/feature-x.png\)
+This extension is distributed as a `.vsix` file.
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+1: Build it
 
-## Requirements
+```bash
+npm install
+npm run compile
+vsce package
+```
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+2: In VS Code, open **Extensions**, click the `…` menu in the top-right, and choose **Install from VSIX…**
+3: Select the generated `status-bar-goose-0.0.1.vsix`
 
-## Extension Settings
+## Usage
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+Click the goose in the status bar to open the menu. Hover it to see its current mood and stats.
 
-For example:
+| Action    | What it does             |
+| --------- | ------------------------ |
+| 🫶 Pet    | Raises happiness         |
+| 🍞 Feed   | Fills the goose up       |
+| 📢 Honk   | Makes it honk            |
+| 📊 Stats  | Shows current stats      |
+| ✏️ Rename | Changes the goose's name |
+| 🔄 Reset  | Restores default stats   |
 
-This extension contributes the following settings:
+If the goose is asleep, clicking it wakes it without opening the menu.
 
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+## Settings
 
-## Known Issues
+| Setting                  | Default | Description                      |
+| ------------------------ | ------- | -------------------------------- |
+| `GooseStatus.name`       | `Gus`   | The goose's name                 |
+| `GooseStatus.enabled`    | `true`  | Show the goose in the status bar |
+| `GooseStatus.chattiness` | `1`     | How often the goose honks (0–3)  |
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+## Commands
 
-## Release Notes
-
-Users appreciate release notes as you update your extension.
-
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+- `Status Bar Goose: Interact` — open the interaction menu
+- `Status Bar Goose: Reset` — reset all stats
