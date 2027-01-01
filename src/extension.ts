@@ -160,11 +160,11 @@ function toggle(show: boolean) {
   else item.hide();
 }
 
-export async function activate(cfx: vscode.ExtensionContext) {
-  context = cfx;
+export async function activate(ctx: vscode.ExtensionContext) {
+  context = ctx;
   name = cfg().get<string>("name", "Gus");
 
-  const saved = cfx.globalState.get<{
+  const saved = ctx.globalState.get<{
     hunger: number;
     happiness: number;
     savedAt: number;
@@ -193,7 +193,7 @@ export async function activate(cfx: vscode.ExtensionContext) {
   tickTimer = setInterval(tick, 1000);
   saveTimer = setInterval(tick, 10000);
 
-  cfx.subscriptions.push(
+  ctx.subscriptions.push(
     item,
     vscode.commands.registerCommand("statusBarGoose.click", interact),
     vscode.commands.registerCommand("statusBarGoose.reset", () => {
@@ -214,4 +214,12 @@ export async function activate(cfx: vscode.ExtensionContext) {
       }
     }),
   );
+}
+
+export async function deactivate() {
+  if (tickTimer) clearInterval(tickTimer);
+  if (saveTimer) clearInterval(saveTimer);
+  if (animationTimer) clearInterval(animationTimer);
+
+  if (context) await save();
 }
