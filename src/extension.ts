@@ -38,8 +38,7 @@ function mood() {
 }
 
 function refreshTooltip() {
-  item.tooltip =
-    `${name} — ${mood()} (${state})\n🍞 ${Math.round(hunger)}  ❤️ ${Math.round(happiness)}`;
+  item.tooltip = `${name} — ${mood()} (${state})\n🍞 ${Math.round(hunger)}  ❤️ ${Math.round(happiness)}`;
 }
 
 function setState(next: State) {
@@ -54,8 +53,9 @@ function setState(next: State) {
 
 function save() {
   return context.globalState.update("goose", {
-    hunger, happiness,
-    savedAt: Date.now();
+    hunger,
+    happiness,
+    savedAt: Date.now(),
   });
 }
 
@@ -68,21 +68,17 @@ function tick() {
     transient++;
     if (transient > 3) setState("idle");
 
-    refreshTooltip()
+    refreshTooltip();
     return;
   }
 
   if (hunger < 20 && Math.random() < 0.25) {
-    setState("honking")
+    setState("honking");
     return;
   }
 
   idleFor++;
-  if (
-    state !== "sleeping" &&
-    idleFor > 30
-    && Math.random() < 0.1
-  ) {
+  if (state !== "sleeping" && idleFor > 30 && Math.random() < 0.1) {
     setState("sleeping");
     return;
   }
@@ -116,6 +112,45 @@ async function interact() {
       { label: "✏️ Rename", action: "rename" },
       { label: "🔄 Reset", action: "reset" },
     ],
-    { placeHolder: `What do you want to do with ${name}?` }
+    { placeHolder: `What do you want to do with ${name}?` },
   );
+  if (!pick) return;
+
+  switch (pick.action) {
+    case "pet":
+      happiness = Math.min(100, happiness + 10);
+      setState("idle");
+      break;
+    case "feed":
+      hunger = 100;
+      setState("eating");
+      break;
+    case "honk":
+      setState("honking");
+      break;
+    case "stats":
+      vscode.window.showInformationMessage(
+        `${name} — ${mood()} (${state}) · 🍞 ${Math.round(hunger)}  ❤️ ${Math.round(happiness)}`,
+      );
+      break;
+    case "rename": {
+      const next = await vscode.window.showInputBox({
+        prompt: "What should we call the goose?",
+        value: name,
+      });
+      if (next && next.trim()) {
+        name = next.trim();
+        await cfg().update("name", name, vscode.ConfigurationTarget.Global);
+        refreshTooltip();
+      }
+      break;
+    }
+    case "reset":
+      hunger = 70;
+      happiness = 60;
+      idleFor = 0;
+      setState("idle");
+      save();
+      break;
+  }
 }
